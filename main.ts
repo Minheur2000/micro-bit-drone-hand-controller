@@ -33,13 +33,14 @@ let Roll = 0
 let Pitch = 0
 let Arm = 0
 let Throttle = 0
+let Yaw = 0
 let radioGroup = 7
 radio.setGroup(radioGroup)
 basic.showNumber(radioGroup)
 let ThrottleMillis = control.millis()
 basic.forever(function () {
-    Pitch = input.rotation(Rotation.Pitch)
-    Roll = input.rotation(Rotation.Roll)
+    Pitch = Math.constrain(input.rotation(Rotation.Pitch), -45, 45)
+    Roll = Math.constrain(input.rotation(Rotation.Roll), -45, 45)
     basic.clearScreen()
     if (Arm == 1) {
         led.plot(0, 0)
@@ -62,9 +63,23 @@ basic.forever(function () {
             ThrottleMillis = control.millis()
         }
     }
-    led.plot(Math.map(Roll, -45, 45, 0, 4), Math.map(Pitch, -45, 45, 0, 4))
-    radio.sendValue("P", Pitch)
+    led.plot(Math.map(Roll, -45, 45, 1, 3), Math.map(Pitch, -45, 45, 1, 3))
+    pins.digitalWritePin(DigitalPin.P1, 0)
+    Yaw = 0
+    if (pins.digitalReadPin(DigitalPin.P0) > 500) {
+        Yaw += -30
+    }
+    if (pins.digitalReadPin(DigitalPin.P2) > 500) {
+        Yaw += 30
+    }
+    switch (Yaw) {
+        case 30: led.plot(3, 0)
+        case -30: led.plot(1, 0)
+        default: led.plot(2, 0)
+    }
+radio.sendValue("P", Pitch)
     radio.sendValue("A", Arm)
     radio.sendValue("R", Roll)
     radio.sendValue("T", Throttle)
+    radio.sendValue("Y", Yaw)
 })
