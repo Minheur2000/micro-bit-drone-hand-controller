@@ -20,24 +20,40 @@ input.onButtonPressed(Button.B, function () {
         Throttle += 1
     }
 })
+function millisRoundPassed () {
+    if (ReloadMillis + 500 < control.millis()) {
+        return true
+    } else {
+        return false
+    }
+}
 input.onGesture(Gesture.Shake, function () {
     Throttle = 0
     Arm = 0
+})
+radio.onReceivedValue(function (name, value) {
+    if (name == "B") {
+        Battery = value
+    }
 })
 input.onGesture(Gesture.ScreenDown, function () {
     Throttle = 0
     Arm = 0
 })
+let BatteryClicked = 0
 let ThrottleClicked = 0
 let Roll = 0
 let Pitch = 0
 let Arm = 0
 let Throttle = 0
+let Battery = 0
+let ReloadMillis = 0
 let Yaw = 0
 let radioGroup = 7
 radio.setGroup(radioGroup)
 basic.showNumber(radioGroup)
-let ThrottleMillis = control.millis()
+ReloadMillis = control.millis()
+Battery = -1
 basic.forever(function () {
     Pitch = Math.constrain(input.rotation(Rotation.Pitch), -45, 45)
     Roll = Math.constrain(input.rotation(Rotation.Roll), -45, 45)
@@ -48,9 +64,9 @@ basic.forever(function () {
     if (Throttle <= 100) {
         led.plot(0, Math.map(Throttle, 0, 100, 4, 1))
         ThrottleClicked = 0
-        ThrottleMillis = -1
+        ReloadMillis = -1
     } else {
-        if (ThrottleMillis + 500 < control.millis()) {
+        if (millisRoundPassed()) {
             if (ThrottleClicked == 0) {
                 ThrottleClicked = 1
                 led.plot(0, 1)
@@ -60,7 +76,6 @@ basic.forever(function () {
             } else {
                 ThrottleClicked = 0
             }
-            ThrottleMillis = control.millis()
         }
     }
     led.plot(Math.map(Roll, -45, 45, 1, 3), Math.map(Pitch, -45, 45, 1, 3))
@@ -77,7 +92,34 @@ basic.forever(function () {
         case -30: led.plot(1, 0)
         default: led.plot(2, 0)
     }
-radio.sendValue("P", Pitch)
+if (Battery == -1) {
+        if (BatteryClicked == 0) {
+            BatteryClicked = 1
+            led.plot(4, 0)
+            led.plot(4, 1)
+            led.plot(4, 2)
+            led.plot(4, 3)
+            led.plot(4, 4)
+        } else {
+            BatteryClicked = 0
+        }
+    } else {
+        if (Battery > 4050) {
+            led.plot(4, 0)
+        } else if (Battery > 3900) {
+            led.plot(4, 1)
+        } else if (Battery > 3750) {
+            led.plot(4, 2)
+        } else if (Battery > 3600) {
+            led.plot(4, 3)
+        } else {
+            led.plot(4, 4)
+        }
+    }
+    if (millisRoundPassed()) {
+        ReloadMillis = control.millis()
+    }
+    radio.sendValue("P", Pitch)
     radio.sendValue("A", Arm)
     radio.sendValue("R", Roll)
     radio.sendValue("T", Throttle)
