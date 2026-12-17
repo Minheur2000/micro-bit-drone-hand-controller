@@ -28,6 +28,7 @@ input.onGesture(Gesture.ScreenDown, function () {
     Throttle = 0
     Arm = 0
 })
+let ThrottleClicked = 0
 let Roll = 0
 let Pitch = 0
 let Arm = 0
@@ -42,7 +43,20 @@ basic.forever(function () {
     if (Arm == 1) {
         led.plot(0, 0)
     }
-    led.plot(0, Math.map(Throttle, 0, 100, 4, 0))
+    if (Throttle <= 100) {
+        led.plot(0, Math.map(Throttle, 0, 100, 4, 1))
+        ThrottleClicked = 0
+    } else {
+        if (ThrottleClicked == 0) {
+            ThrottleClicked = 1
+            led.plot(0, 1)
+            led.plot(0, 2)
+            led.plot(0, 3)
+            led.plot(0, 4)
+        } else {
+            ThrottleClicked = 0
+        }
+    }
     led.plot(Math.map(Roll, -45, 45, 0, 4), Math.map(Pitch, -45, 45, 0, 4))
     radio.sendValue("P", Pitch)
     radio.sendValue("A", Arm)
