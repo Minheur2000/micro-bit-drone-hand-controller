@@ -1,6 +1,9 @@
 
 > Ouvrir cette page à [https://minheur2000.github.io/micro-bit-drone-hand-controller/](https://minheur2000.github.io/micro-bit-drone-hand-controller/)
 
+## Lien
+Ce projet est en lien avec [le code du drone](https://github.com/Minheur2000/micro-bit-drone)
+
 ## Utiliser comme extension
 
 Ce dépôt peut être ajouté en tant qu'**extension** dans MakeCode.
